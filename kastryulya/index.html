@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1613">
+<title>Кастрюля</title>
+<style>
+:root{
+  --bg:#1b1613; --card:#272019; --card2:#332a20; --ink:#fff4e6; --mute:#b8a692; --line:#46392c;
+  --acc:#ff6b3d; --accink:#1b1613; --good:#7bd88f; --bad:#ff5a5a;
+}
+body.r0{--acc:#ff6b3d}
+body.r1{--acc:#ffb83d}
+body.r2{--acc:#4fd1c5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+body{min-height:100dvh;transition:background .15s}
+body.flash{background:#5a1d14}
+#app{max-width:520px;margin:0 auto;min-height:100dvh;padding:14px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px}
+header .logo{font-weight:800;letter-spacing:.3px;font-size:1.05rem}
+header .logo span{color:var(--acc)}
+header .tools{display:flex;gap:6px}
+.ib{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:40px;height:36px;font-size:1.05rem;cursor:pointer}
+h1{font-size:1.8rem;margin:.2em 0 .1em;line-height:1.1}
+h2{font-size:1.25rem;margin:0 0 .4em}
+p{margin:.3em 0;line-height:1.45}
+.mute{color:var(--mute)}
+.small{font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.row{display:flex;gap:8px;align-items:center}
+.col{display:flex;flex-direction:column;gap:8px}
+input[type=text],input[type=number]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);
+  border-radius:12px;padding:11px 12px;font-size:1rem;font-family:inherit;outline:none}
+input:focus{border-color:var(--acc)}
+input[type=number]{text-align:center}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:.85rem;color:var(--mute)}
+.btn{appearance:none;border:0;border-radius:16px;padding:15px 18px;font-size:1.05rem;font-weight:700;font-family:inherit;
+  background:var(--acc);color:var(--accink);cursor:pointer;width:100%}
+.btn:active{transform:scale(.985)}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.big{padding:22px 18px;font-size:1.3rem}
+.btn.good{background:var(--good)}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.sm{padding:9px 12px;font-size:.9rem;border-radius:12px;width:auto}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:3px;gap:3px}
+.seg button{flex:1;appearance:none;border:0;background:transparent;color:var(--mute);padding:9px 4px;border-radius:11px;
+  font-family:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--acc);color:var(--accink)}
+.team{display:flex;flex-direction:column;gap:8px}
+.team .top{display:flex;gap:8px;align-items:center}
+.team .top input{font-weight:700}
+.mem{display:flex;gap:8px}
+.x{background:transparent;border:0;color:var(--mute);font-size:1.2rem;cursor:pointer;padding:6px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.center{text-align:center}
+.spacer{flex:1}
+.badge{display:inline-block;background:var(--acc);color:var(--accink);font-weight:800;border-radius:999px;padding:3px 11px;font-size:.8rem}
+.rules{margin:8px 0 0;padding-left:20px}
+.rules li{margin:5px 0;line-height:1.4}
+/* turn */
+.turn{flex:1;display:flex;flex-direction:column;gap:14px}
+.clock{font-size:4.4rem;font-weight:800;text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+.hot .clock{color:var(--bad)}
+.bar{height:10px;background:var(--card);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:100%;background:var(--acc);border-radius:99px;transition:width .1s linear}
+.hot .bar i{background:var(--bad)}
+.wordbox{flex:1;display:flex;align-items:center;justify-content:center;background:var(--card);border:2px solid var(--acc);
+  border-radius:24px;padding:18px 12px;min-height:200px}
+.word{font-weight:800;white-space:nowrap;text-align:center;max-width:100%;overflow:hidden;line-height:1.1}
+.who{text-align:center;color:var(--mute)}
+.who b{color:var(--ink)}
+.bigmsg{font-size:1.5rem;font-weight:800;text-align:center;line-height:1.25}
+/* table */
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-size:.8rem;font-weight:600}
+th.cur{color:var(--acc)}
+td.name{text-align:left;width:46%}
+td.name b{display:block}
+td.name span{font-size:.78rem;color:var(--mute)}
+td.tot{font-weight:800;font-size:1.15rem}
+td.cur{background:rgba(255,255,255,.04)}
+tr.lead td.tot{color:var(--acc)}
+.rank{display:inline-block;width:1.4em;color:var(--mute)}
+.wl{display:flex;flex-direction:column;gap:6px}
+.wl .it{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.wl .it.no{border-style:dashed;color:var(--mute)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto}
+.err{color:var(--bad);font-size:.9rem;min-height:1.2em}
+</style>
+</head>
+<body class="r0">
+<div id="app"></div>
+
+<script>
+/* ============ СЛОВА ============ */
+const split = s => s.split(',').map(x => x.trim()).filter(Boolean);
+const WORDS = {
+  mid: split(`прокрастинация, лицемер, компромисс, ностальгия, симбиоз, ажиотаж, амбиции, апатия, аутсайдер, бюрократия,
+  вендетта, вундеркинд, гламур, графоман, демагогия, деградация, дилетант, дискриминация, диссонанс, догма, интуиция,
+  инфантилизм, ирония, истерика, карьерист, кляуза, консерватор, конформист, коррупция, кураж, лоббист, манипуляция,
+  маргинал, меценат, менталитет, мизантроп, мотивация, наивность, нигилист, паразит, патриот, педант, перфекционист,
+  плагиат, популизм, предрассудок, прагматик, пропаганда, протекция, психоз, радикал, рутина, сарказм, сплетня, снобизм,
+  соблазн, стереотип, суеверие, тщеславие, утопия, фанатик, фарс, фиаско, халтура, цинизм, шаблон, шантаж, эгоцентрик,
+  эйфория, экстремист, эрудит, эскапизм, авантюрист, альтруист, анонимность, бартер, лояльность, репутация, инфляция,
+  дивиденды, дефицит, альянс, аврал, волокита, дотация, импровизация, имитация, инициатива, непотизм, нетерпимость,
+  отсебятина, пересуды, подхалим, показуха, привередливость, провокация, протест, расточительность, рвение, скупердяй,
+  склока, спонсор, стагнация, тунеядец, угодник, фаворит, фальшь, хвастовство, халява, хандра`).concat(split(`азарт, алиби, анархия, антураж, апелляция, аргумент, ассоциация, беспринципность, блат, бойкот, бунт, вольница, вражда, гастролёр, гонор, дезинформация, дезертир, денди, дерзость, дипломатия, дискуссия, дрессировка, дублёр, забастовка, заговор, злорадство, иждивенец, изгой, иллюзионист, интриган, искуситель, капризуля, клан, клише, кокетство, конкуренция, контрабанда, крохобор, культ, лазейка, лесть, лихорадка, мания, мнительность, мораторий, мошенник, мятеж, надменность, назойливость, нахлебник, невежда, недоверие, неудачник, нытик, обольститель, обуза, оппонент, оптимизация, паранойя, пережиток, пижон, подкуп, подражание, покровитель, попрошайка, презрение, приспособленец, прихлебатель, пустозвон, путч, раздор, рейтинг, рутинёр, сатира, саботаж, сентиментальность, сговор, склочник, скряга, снисходительность, соперник, сотрудничество, спорщик, толерантность, трудоголик, тусовка, уловка, упрямство, фальсификация, фанатизм, хитрец, шарлатан, шовинизм, штамп, энтузиазм, эмиграция, эгоист, эксцентрик, юбилей, краснобайство`)),
+  hard: split(`атавизм, рудимент, электорат, контингент, сюзерен, обиход, нахал, анахронизм, аллюзия, амбивалентность,
+  аномалия, антипод, аскет, атрибут, бестактность, вассал, виртуоз, волюнтаризм, гедонист, гегемония, гротеск, дилемма,
+  дихотомия, доминанта, иерархия, инертность, инсинуация, интрига, ипостась, казуистика, камуфляж, капитуляция, катарсис,
+  кредо, лакмус, лейтмотив, манифест, мезальянс, менторство, метаморфоза, мракобес, мытарство, нонсенс, обструкция,
+  оппортунист, парадокс, пафос, пиетет, постулат, прецедент, привилегия, протекторат, псевдоним, реверанс, реликвия,
+  ренегат, ригорист, самодур, синекура, спекуляция, ступор, субординация, сумбур, табу, тавтология, тирания, трюизм,
+  узурпатор, ультиматум, фарисей, феномен, фетиш, цензура, чванство, эклектика, эксцесс, эпигон, эстет, юродивый,
+  апологет, ареал, архаизм, аутентичность, бремя, вердикт, дебри, диверсия, доктрина, догмат, зенит, надир, инкогнито,
+  консенсус, ликбез, монополист, нивелировать, нюанс, овация, оплот, ортодокс, паритет, панацея, пародия, патриарх,
+  переполох, плебей, политес, пренебрежение, превосходство, претензия, пробел, прозелит, профанация, рецидив, ритуал,
+  санкция, стигма, суверенитет, тривиальный, цитадель, эпицентр, эпилог`).concat(split(`абсурд, авангард, агитация, адепт, аннексия, аристократ, архетип, ассимиляция, банальность, беспристрастность, вероломство, вето, возмездие, вольность, вырождение, гарант, градация, гуманизм, девальвация, делегат, деспот, дискредитация, дислокация, диссидент, дрязги, ересь, жертвенность, запустение, засилье, идиллия, избранник, изощрённый, иммунитет, инквизиция, инстанция, инсценировка, интервенция, ирреальный, кабальный, канон, кастовость, клевета, коалиция, консерватизм, консилиум, контрибуция, легитимность, лояльный, маскарад, мимикрия, мистификация, мораль, напускной, наследие, невозмутимость, обличье, обречённость, оскомина, осмотрительность, пагубный, пакт, парадигма, пасквиль, патронаж, перипетия, плюрализм, поветрие, поползновение, попустительство, порицание, предтеча, презумпция, призма, проволочка, прозорливость, расчётливый, реванш, реприза, ретивый, сакральный, самообман, секта, сентенция, скрупулёзный, слабоволие, сословие, стимул, субъективный, суждение, схизма, тенденция, триумф, умиротворение, фиктивный, фракция, хула, чопорный, шаткий, шельма, эмиссар`)),
+  brain: split(`протуберанец, индульгенция, апломб, моветон, экивок, эскапада, кулуары, бонвиван, филистер, ортодоксия,
+  паллиатив, панибратство, перманентный, потворство, прерогатива, приснопамятный, ретроград, резонёр, рефлексия,
+  синдикат, сермяжный, страждущий, суррогат, схоластика, тщедушный, умозрительный, фатализм, фиглярство, ханжа,
+  хрестоматийный, цейтнот, чревоугодие, эвфемизм, эзотерика, эпатаж, эфемерный, амплуа, анафема, бесчинство, вертеп,
+  велеречивый, вотчина, галиматья, гомерический, дискурс, драконовский, зачинщик, злободневный, изуверство, камарилья,
+  кабала, кичливость, коварство, конфуз, крамола, куртизан, лукавый, мишура, наперсник, нерадивый, ниспровергать,
+  обскурант, опричнина, отступник, пассаж, репрессия, словоблудие, спесь, стяжатель, схоласт, угодничество, фанфарон,
+  чинопочитание, эпитет, этимология, апофеоз, аффект, бастион, бесцеремонный, благоволить, брюзга, вакханалия,
+  ветхозаветный, вольнодумец, глумление, дармоед, двурушник, декаданс, дифирамб, елейный, закоснелый, заурядный,
+  злопыхатель, ипохондрик, канитель, каверза, лицедей, маразм, мещанство, мздоимец, одиозный, ожесточение`).concat(split(`анахорет, архаичный, бахвальство, благонамеренный, богохульство, буквоед, вкрадчивый, вожделение, всеядный, гибельный, гордыня, громоздкий, девиация, детерминизм, дилетантство, доброхот, допотопный, досужий, дремучий, душеприказчик, заносчивый, затворник, зловещий, злоключение, знахарь, изысканный, инакомыслие, инсинуатор, искушённый, исчадие, казнокрад, краснобай, кроткий, лакей, ликование, малодушие, мародёрство, мелочность, мироед, мнимый, мытарь, надругательство, наущение, невежество, обветшалый, обывательщина, окаянный, оплошность, остракизм, пагуба, пересмешник, поборник, подспудно, поклёп, покровительство, поношение, поприще, посулы, потакать, похвальба, пошлость, правдоискатель, предначертание, презрительный, приспешник, притязание, причуда, проныра, пустословие, пытливый, раболепие, расторопный, ревнитель, самодовольство, самодержавие, сановник, сброд, сварливый, сквалыга, сладострастие, смута, сокровенный, спесивый, сподвижник, сумасброд, сутяжничество, тиранство, тщетный, умиление, упорствовать, фарисейство, чаяние, чванливый, чопорность, чужеядный, шарлатанство, шпынять, щепетильный, экзальтация, юродствовать`))
+};
+WORDS.all = [...new Set([...WORDS.mid, ...WORDS.hard, ...WORDS.brain])];
+const LEVELS = { mid: 'Средний', hard: 'Сложный', brain: 'Мозговыносящий', all: 'Все' };
+
+const ROUNDS = [
+  { name: 'Словами', rules: [
+    'Объясняй значение слова словами.',
+    'Нельзя: однокоренные и похожие слова, прямой перевод на другой язык, жесты.',
+    'Пропускать нельзя. Не успел — слово вернётся в кастрюлю.'] },
+  { name: 'Жесты и мимика', rules: [
+    'Объясняй только жестами и мимикой.',
+    'Никаких звуков и слов. Совсем.',
+    'Слова вы уже слышали в первом раунде. Вся надежда на память.'] },
+  { name: 'Одно слово', rules: [
+    'На каждую карточку можно сказать ровно одно слово.',
+    'Не два, не «ну это как…». Одно.',
+    'Слова уже знакомы, так что тут выигрывает тот, кто запомнил.'] }
+];
+
+/* ============ УТИЛИТЫ ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const LS = 'kastryulya-v1', LS_MUTE = 'kastryulya-mute';
+let muted = false;
+try { muted = localStorage.getItem(LS_MUTE) === '1'; } catch(e){}
+
+/* ============ СОСТОЯНИЕ ============ */
+function defaultSettings(){
+  return { source: 'base', level: 'hard', perPlayer: 6, mixBase: 10, secs: [30, 40, 30] };
+}
+function defaultTeams(){
+  return [0,1,2].map(() => ({ name: '', members: ['', ''] }));
+}
+let S = { phase: 'setup', teams: defaultTeams(), settings: defaultSettings() };
+
+function save(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e){} }
+function load(){
+  try {
+    const raw = localStorage.getItem(LS); if(!raw) return;
+    const d = JSON.parse(raw);
+    if(!d || !d.teams || !d.settings) return;
+    S = d;
+    if(S.phase === 'turn'){ S.phase = 'timeup'; }   // перезагрузка посреди хода → спрашиваем про последнее слово
+    S.settings = Object.assign(defaultSettings(), S.settings);
+  } catch(e){}
+}
+
+/* ============ ЗВУК ============ */
+let ac = null;
+function audio(){
+  try {
+    if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === 'suspended') ac.resume();
+  } catch(e){}
+  return ac;
+}
+function tone(freq, dur, type='sine', vol=.28, when=0){
+  if(muted) return;
+  const c = audio(); if(!c) return;
+  const t = c.currentTime + when;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + .01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(t); o.stop(t + dur + .02);
+}
+const sndTick  = () => tone(900, .09, 'square', .12);
+const sndStop  = () => { tone(220, .9, 'sawtooth', .3); tone(165, .9, 'sawtooth', .25, .0); tone(220, .5, 'sawtooth', .3, 1.0); };
+const sndOk    = () => tone(660, .08, 'triangle', .18);
+const sndEmpty = () => { [523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.25,i*.12)); };
+
+let wake = null;
+async function wakeOn(){ try { if('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch(e){} }
+function wakeOff(){ try { wake && wake.release(); } catch(e){} wake = null; }
+
+/* ============ ИГРОВАЯ ЛОГИКА ============ */
+function norm(w){ return w.trim().replace(/\s+/g,' '); }
+function allPlayers(){
+  const r = [];
+  S.teams.forEach((t,ti) => t.members.forEach((m,mi) => r.push({ team: ti, member: mi, name: m })));
+  return r;
+}
+function fillNames(){
+  S.teams.forEach((t,i) => {
+    t.name = t.name.trim() || ('Команда ' + (i+1));
+    t.members = t.members.map((m,j) => m.trim() || ('Игрок ' + (i+1) + '.' + (j+1)));
+  });
+}
+function dedupe(list){
+  const seen = new Set(), out = [];
+  list.forEach(w => { const k = norm(w).toLowerCase(); if(k && !seen.has(k)){ seen.add(k); out.push(norm(w)); } });
+  return out;
+}
+function pickBase(n, exclude){
+  const ex = new Set((exclude||[]).map(w => w.toLowerCase()));
+  const pool = shuffle(WORDS[S.settings.level].filter(w => !ex.has(w.toLowerCase())));
+  return pool.slice(0, Math.max(0, n));
+}
+
+function startSetupDone(){
+  fillNames();
+  const st = S.settings;
+  S.scores = S.teams.map(() => [0,0,0]);
+  S.explainer = S.teams.map(() => 0);
+  S.round = 0; S.turnTeam = 0; S.turn = null; S.current = null; S.words = []; S.pot = [];
+  const players = allPlayers();
+  if(st.source === 'base'){
+    S.words = dedupe(pickBase(st.perPlayer * players.length));
+    beginGame();
+  } else {
+    S.entry = { queue: players, i: 0, stage: 0, words: [] };
+    S.phase = 'entry';
+  }
+  render();
+}
+function finishEntry(){
+  const st = S.settings;
+  let words = dedupe(S.entry.words);
+  if(st.source === 'mix') words = dedupe(words.concat(pickBase(st.mixBase, words)));
+  S.words = words;
+  S.entry = null;
+  beginGame();
+}
+function beginGame(){
+  S.pot = shuffle(S.words);
+  S.phase = 'roundIntro';
+}
+
+function curTeam(){ return S.teams[S.turnTeam]; }
+function curExplainerIdx(){ return S.explainer[S.turnTeam] % curTeam().members.length; }
+
+function startTurn(){
+  audio();
+  const t = curTeam(), ei = curExplainerIdx();
+  const secs = S.settings.secs[S.round];
+  S.turn = { team: S.turnTeam, words: [], secs, endAt: Date.now() + secs * 1000, emptied: false };
+  S.current = S.pot.shift();
+  S.phase = 'turn';
+  lastBeep = null;
+  wakeOn();
+  render();
+  startTimer();
+}
+
+let tmr = null, lastBeep = null, lockUntil = 0;
+function startTimer(){ clearInterval(tmr); tmr = setInterval(tick, 100); tick(); }
+function tick(){
+  if(S.phase !== 'turn' || !S.turn) { clearInterval(tmr); return; }
+  const left = S.turn.endAt - Date.now();
+  if(left <= 0){ timeUp(); return; }
+  const s = Math.ceil(left / 1000);
+  const secEl = $('#sec'), bar = $('#barfill'), wrap = $('#turnwrap');
+  if(secEl) secEl.textContent = s;
+  if(bar) bar.style.width = (left / (S.turn.secs * 1000) * 100) + '%';
+  if(s <= 5){
+    if(wrap) wrap.classList.add('hot');
+    if(s !== lastBeep){ lastBeep = s; sndTick(); }
+  }
+}
+function timeUp(){
+  clearInterval(tmr); wakeOff();
+  sndStop();
+  document.body.classList.add('flash');
+  setTimeout(() => document.body.classList.remove('flash'), 700);
+  S.phase = 'timeup';
+  render();
+}
+function correct(){
+  if(S.phase !== 'turn') return;
+  const now = Date.now(); if(now < lockUntil) return; lockUntil = now + 180;
+  S.turn.words.push({ w: S.current, ok: true });
+  S.scores[S.turnTeam][S.round]++;
+  if(S.pot.length === 0){
+    S.current = null; S.turn.emptied = true;
+    clearInterval(tmr); wakeOff(); sndEmpty();
+    S.phase = 'summary'; render();
+    return;
+  }
+  sndOk();
+  S.current = S.pot.shift();
+  setWord();
+  const c = $('#cnt'); if(c) c.textContent = S.turn.words.filter(x => x.ok).length;
+  save();
+}
+function lastAnswer(yes){
+  const w = S.current; S.current = null;
+  if(yes){
+    S.turn.words.push({ w, ok: true });
+    S.scores[S.turnTeam][S.round]++;
+    if(S.pot.length === 0) S.turn.emptied = true;
+  } else {
+    const idx = Math.floor(Math.random() * (S.pot.length + 1));
+    S.pot.splice(idx, 0, w);
+    S.turn.words.push({ w, ok: false });
+  }
+  S.phase = 'summary'; render();
+}
+function toggleWord(i){
+  const it = S.turn.words[i]; if(!it) return;
+  if(it.ok){
+    it.ok = false; S.scores[S.turnTeam][S.round]--;
+    S.pot.splice(Math.floor(Math.random() * (S.pot.length + 1)), 0, it.w);
+  } else {
+    const k = S.pot.indexOf(it.w);
+    if(k >= 0) S.pot.splice(k, 1);
+    it.ok = true; S.scores[S.turnTeam][S.round]++;
+  }
+  render();
+}
+function afterSummary(){
+  S.explainer[S.turnTeam]++;
+  S.turnTeam = (S.turnTeam + 1) % S.teams.length;
+  S.turn = null;
+  S.phase = S.pot.length === 0 ? 'roundEnd' : 'ready';
+  render();
+}
+function nextRound(){
+  if(S.round >= 2){ S.phase = 'final'; render(); return; }
+  S.round++;
+  S.pot = shuffle(S.words);
+  S.phase = 'roundIntro';
+  render();
+}
+function resetGameKeepSetup(){
+  const { teams, settings } = S;
+  S = { phase: 'setup', teams, settings };
+  clearInterval(tmr); wakeOff();
+  render();
+}
+
+/* ============ ОТРИСОВКА ============ */
+function header(){
+  return `<header>
+    <div class="logo">🍲 <span>Кастрюля</span></div>
+    <div class="tools">
+      ${S.phase !== 'setup' ? `<button class="ib" data-act="table" aria-label="Таблица">🏆</button>` : ''}
+      <button class="ib" data-act="mute" aria-label="Звук">${muted ? '🔇' : '🔊'}</button>
+      ${S.phase !== 'setup' ? `<button class="ib" data-act="quit" aria-label="Выйти">✕</button>` : ''}
+    </div>
+  </header>`;
+}
+
+function tableHTML(curRound){
+  const rows = S.teams.map((t,i) => ({ i, t, sc: S.scores[i], total: S.scores[i].reduce((a,b)=>a+b,0) }));
+  const sorted = rows.slice().sort((a,b) => b.total - a.total);
+  const top = sorted[0] ? sorted[0].total : 0;
+  let rank = 0, prev = null;
+  sorted.forEach((r,idx) => { if(r.total !== prev){ rank = idx + 1; prev = r.total; } r.rank = rank; });
+  const th = [0,1,2].map(k => `<th class="${k===curRound?'cur':''}">Р${k+1}</th>`).join('');
+  const tr = sorted.map(r => `<tr class="${r.total===top && top>0 ? 'lead' : ''}">
+      <td class="name"><b><span class="rank">${r.rank}</span>${esc(r.t.name)}${r.total===top && top>0 ? ' 👑' : ''}</b>
+        <span>${r.t.members.map(esc).join(' · ')}</span></td>
+      ${r.sc.map((v,k) => `<td class="${k===curRound?'cur':''}">${v}</td>`).join('')}
+      <td class="tot">${r.total}</td></tr>`).join('');
+  return `<table><thead><tr><th></th>${th}<th>Σ</th></tr></thead><tbody>${tr}</tbody></table>`;
+}
+
+let lastPhase = null;
+function render(){
+  const bc = document.body.classList;
+  ['r0','r1','r2'].forEach(c => bc.remove(c));
+  bc.add('r' + (S.round || 0));
+  const a = $('#app');
+  const v = views[S.phase] || views.setup;
+  const y = window.scrollY;
+  a.innerHTML = header() + v();
+  window.scrollTo(0, S.phase === lastPhase ? y : 0);
+  lastPhase = S.phase;
+  if(S.phase === 'turn'){ setWord(); }
+  save();
+}
+
+function setWord(){
+  const el = $('#word'); if(!el) return;
+  el.textContent = S.current;
+  el.style.fontSize = '76px';
+  let size = 76;
+  while(el.scrollWidth > el.clientWidth && size > 16){ size -= 2; el.style.fontSize = size + 'px'; }
+}
+
+const views = {
+  setup(){
+    const st = S.settings;
+    const seg = (key, opts) => `<div class="seg">${opts.map(([val,label]) =>
+      `<button data-act="set" data-k="${key}" data-v="${val}" class="${st[key]===val?'on':''}">${label}</button>`).join('')}</div>`;
+    const teams = S.teams.map((t,i) => `
+      <div class="card team">
+        <div class="top">
+          <input type="text" data-t="${i}" data-f="name" placeholder="Команда ${i+1}" value="${esc(t.name)}" maxlength="24">
+          ${S.teams.length > 2 ? `<button class="x" data-act="delteam" data-t="${i}" aria-label="Удалить команду">✕</button>` : ''}
+        </div>
+        ${t.members.map((m,j) => `<div class="mem">
+          <input type="text" data-t="${i}" data-m="${j}" placeholder="Игрок ${i+1}.${j+1}" value="${esc(m)}" maxlength="20">
+          ${t.members.length > 2 ? `<button class="x" data-act="delmem" data-t="${i}" data-m="${j}" aria-label="Убрать игрока">✕</button>` : ''}
+        </div>`).join('')}
+        ${t.members.length < 3 ? `<button class="btn ghost sm" data-act="addmem" data-t="${i}">+ третий игрок</button>` : ''}
+      </div>`).join('');
+    return `
+    <div><h1>Кастрюля</h1><p class="mute">Три раунда с одними и теми же словами. Телефон ходит по рукам.</p></div>
+    <h2>Команды</h2>
+    ${teams}
+    ${S.teams.length < 8 ? `<button class="btn ghost" data-act="addteam">+ команда</button>` : ''}
+    <h2>Слова</h2>
+    <div class="card col">
+      ${seg('source', [['base','Из базы'],['own','Свои'],['mix','Микс']])}
+      ${st.source !== 'own' ? `<label class="f">Уровень (из базы)
+        ${seg('level', [['mid','Средний'],['hard','Сложный'],['brain','Мозг'],['all','Все']])}
+      </label>` : ''}
+      <label class="f">${st.source === 'base' ? 'Слов на игрока (всего в кастрюле: игроков × это число)' : 'Слов от каждого игрока'}
+        <input type="number" min="1" max="20" inputmode="numeric" data-s="perPlayer" value="${st.perPlayer}">
+      </label>
+      ${st.source === 'mix' ? `<label class="f">Сколько слов добавить из базы (всего)
+        <input type="number" min="1" max="100" inputmode="numeric" data-s="mixBase" value="${st.mixBase}"></label>` : ''}
+    </div>
+    <h2>Время на ход, сек</h2>
+    <div class="card">
+      <div class="grid3">
+        ${[0,1,2].map(k => `<label class="f">Раунд ${k+1}
+          <input type="number" min="5" max="180" inputmode="numeric" data-sec="${k}" value="${st.secs[k]}"></label>`).join('')}
+      </div>
+    </div>
+    <div class="err" id="err"></div>
+    <button class="btn big" data-act="start">Начать игру</button>`;
+  },
+
+  entry(){
+    const e = S.entry, p = e.queue[e.i], n = S.settings.perPlayer;
+    const who = `${esc(p.name)} <span class="mute small">(${esc(S.teams[p.team].name)})</span>`;
+    if(e.stage === 0){
+      return `<div class="spacer"></div>
+      <div class="center col">
+        <p class="mute">Игрок ${e.i+1} из ${e.queue.length}</p>
+        <div class="bigmsg">Телефон — ${who}</div>
+        <p class="mute">Остальные отвернитесь. Сейчас придётся придумать ${n} ${plural(n,'слово','слова','слов')}.</p>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn big" data-act="entrygo">Я один, вводить</button>`;
+    }
+    return `<div><h2>${who}, пиши ${n} ${plural(n,'слово','слова','слов')}</h2>
+      <p class="mute small">Такие, которые все знают, но объяснить непросто. «Стол» не считается.</p></div>
+      <div class="col" id="winputs">
+        ${Array.from({length:n}, (_,k) => `<input type="text" data-w="${k}" placeholder="Слово ${k+1}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="${k===n-1?'done':'next'}">`).join('')}
+      </div>
+      <div class="err" id="err"></div>
+      <button class="btn big" data-act="entrydone">Готово, спрятать</button>`;
+  },
+
+  roundIntro(){
+    const r = ROUNDS[S.round], secs = S.settings.secs[S.round];
+    return `<div class="spacer"></div>
+    <div class="col">
+      <span class="badge" style="align-self:flex-start">Раунд ${S.round+1} из 3 · ${secs} сек на ход</span>
+      <h1>${r.name}</h1>
+      <ul class="rules">${r.rules.map(x => `<li>${x}</li>`).join('')}</ul>
+      <p class="mute small">Слов в кастрюле: ${S.pot.length}</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn big" data-act="introgo">Поехали</button>`;
+  },
+
+  ready(){
+    const t = curTeam(), ei = curExplainerIdx();
+    const guessers = t.members.filter((_,j) => j !== ei);
+    return `<div class="spacer"></div>
+    <div class="center col">
+      <span class="badge" style="align-self:center">Раунд ${S.round+1} · ${ROUNDS[S.round].name}</span>
+      <p class="mute">Команда</p>
+      <h1 style="margin:0">${esc(t.name)}</h1>
+      <p style="font-size:1.2rem">Объясняет: <b>${esc(t.members[ei])}</b></p>
+      <p class="mute">Угадывает${guessers.length>1?'ют':''}: ${guessers.map(esc).join(', ')}</p>
+      <p class="mute small">В кастрюле слов: ${S.pot.length} · на ход ${S.settings.secs[S.round]} сек</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn big" data-act="startturn">СТАРТ</button>`;
+  },
+
+  turn(){
+    const t = curTeam(), ei = curExplainerIdx();
+    return `<div class="turn" id="turnwrap">
+      <div class="who">${esc(t.name)} · объясняет <b>${esc(t.members[ei])}</b> · угадано: <b id="cnt">0</b></div>
+      <div class="clock" id="sec">${S.turn.secs}</div>
+      <div class="bar"><i id="barfill"></i></div>
+      <div class="wordbox"><div class="word" id="word"></div></div>
+      <button class="btn big good" data-act="ok">Угадали ✓</button>
+    </div>`;
+  },
+
+  timeup(){
+    return `<div class="spacer"></div>
+    <div class="center col">
+      <div style="font-size:3.2rem">⏰</div>
+      <div class="bigmsg">Время вышло!</div>
+      <p class="mute">Слово на экране исчезло. Успели угадать то, что было последним?</p>
+    </div>
+    <div class="spacer"></div>
+    <div class="col">
+      <button class="btn big good" data-act="lastyes">Да, успели</button>
+      <button class="btn ghost" data-act="lastno">Нет, не успели</button>
+    </div>`;
+  },
+
+  summary(){
+    const t = S.turn, ws = t.words, n = ws.filter(x => x.ok).length;
+    const t0 = S.teams[t.team];
+    const over = S.pot.length === 0;
+    return `<div class="center col">
+      <p class="mute">${esc(t0.name)}</p>
+      <div class="bigmsg">${over ? 'Кастрюля пуста!' : 'Ход закончен'}</div>
+      <p>Угадано за ход: <b style="font-size:1.4rem">${n}</b></p>
+    </div>
+    ${ws.length ? `<div class="card col"><p class="mute small">Слова хода. Нажали не то? Поправь.</p>
+      <div class="wl">${ws.map((x,i) => `<div class="it ${x.ok?'':'no'}"><span>${esc(x.w)}</span>
+        <button class="btn sm ${x.ok?'ghost':''}" data-act="toggle" data-i="${i}">${x.ok ? '− вернуть' : '+1 засчитать'}</button></div>`).join('')}</div>
+    </div>` : ''}
+    <div class="spacer"></div>
+    <button class="btn big" data-act="aftersummary">${S.pot.length===0 ? 'К таблице' : 'Дальше'}</button>`;
+  },
+
+  roundEnd(){
+    const last = S.round >= 2;
+    return `<div><span class="badge">Раунд ${S.round+1} окончен</span><h1>Таблица</h1></div>
+    <div class="card">${tableHTML(S.round)}</div>
+    <div class="spacer"></div>
+    <button class="btn big" data-act="nextround">${last ? 'К итогам' : 'Дальше · раунд ' + (S.round+2) + ' (' + ROUNDS[S.round+1].name + ')'}</button>`;
+  },
+
+  final(){
+    const totals = S.teams.map((t,i) => ({ t, s: S.scores[i].reduce((a,b)=>a+b,0) }));
+    const mx = Math.max(...totals.map(x => x.s));
+    const win = totals.filter(x => x.s === mx);
+    return `<div class="center col">
+      <div style="font-size:3.4rem">${win.length>1 ? '🤝' : '🏆'}</div>
+      <div class="bigmsg">${win.length>1 ? 'Ничья: ' + win.map(x => esc(x.t.name)).join(' и ') : 'Победила команда<br>' + esc(win[0].t.name)}</div>
+      <p class="mute">${mx} ${plural(mx,'очко','очка','очков')}</p>
+    </div>
+    <div class="card">${tableHTML(-1)}</div>
+    <div class="spacer"></div>
+    <button class="btn big" data-act="again">Сыграть ещё</button>`;
+  }
+};
+
+function plural(n, a, b, c){
+  const m = Math.abs(n) % 100, d = m % 10;
+  if(m > 10 && m < 20) return c;
+  if(d > 1 && d < 5) return b;
+  if(d === 1) return a;
+  return c;
+}
+
+function openTable(){
+  const o = document.createElement('div');
+  o.className = 'overlay';
+  o.innerHTML = `<div class="sheet"><h2>Таблица</h2>${tableHTML(S.round)}
+    <p class="mute small">В кастрюле слов: ${S.pot ? S.pot.length : 0}</p>
+    <button class="btn ghost" style="margin-top:8px">Закрыть</button></div>`;
+  o.addEventListener('click', e => { if(e.target === o || e.target.tagName === 'BUTTON') o.remove(); });
+  document.body.appendChild(o);
+}
+
+/* ============ СОБЫТИЯ ============ */
+document.addEventListener('input', e => {
+  const el = e.target;
+  if(el.dataset.t !== undefined && S.phase === 'setup'){
+    const t = S.teams[+el.dataset.t];
+    if(el.dataset.f === 'name') t.name = el.value;
+    else if(el.dataset.m !== undefined) t.members[+el.dataset.m] = el.value;
+    save();
+  }
+  if(el.dataset.s){ S.settings[el.dataset.s] = Math.max(1, Math.min(100, parseInt(el.value) || 1)); save(); }
+  if(el.dataset.sec !== undefined){ S.settings.secs[+el.dataset.sec] = Math.max(5, Math.min(180, parseInt(el.value) || 30)); save(); }
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && e.target.dataset && e.target.dataset.w !== undefined){
+    const next = document.querySelector(`[data-w="${+e.target.dataset.w + 1}"]`);
+    if(next){ e.preventDefault(); next.focus(); } else { e.target.blur(); }
+  }
+});
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const act = b.dataset.act;
+  switch(act){
+    case 'mute': muted = !muted; try { localStorage.setItem(LS_MUTE, muted ? '1' : '0'); } catch(_){} audio(); render(); break;
+    case 'table': openTable(); break;
+    case 'quit': if(confirm('Закончить партию? Команды и настройки сохранятся, счёт сбросится.')) resetGameKeepSetup(); break;
+    case 'set': S.settings[b.dataset.k] = b.dataset.v; render(); break;
+    case 'addteam': S.teams.push({ name: '', members: ['', ''] }); render(); break;
+    case 'delteam': S.teams.splice(+b.dataset.t, 1); render(); break;
+    case 'addmem': S.teams[+b.dataset.t].members.push(''); render(); break;
+    case 'delmem': S.teams[+b.dataset.t].members.splice(+b.dataset.m, 1); render(); break;
+    case 'start': {
+      const st = S.settings, players = S.teams.reduce((n,t) => n + t.members.length, 0);
+      if(st.source !== 'own'){
+        const need = st.perPlayer * players;
+        if(WORDS[st.level].length < need && st.source === 'base'){
+          $('#err').textContent = `В базе уровня «${LEVELS[st.level]}» только ${WORDS[st.level].length} слов, а нужно ${need}. Уменьши число слов на игрока или выбери «Все».`;
+          return;
+        }
+      }
+      audio();
+      startSetupDone(); break;
+    }
+    case 'entrygo': S.entry.stage = 1; render(); break;
+    case 'entrydone': {
+      const vals = [...document.querySelectorAll('[data-w]')].map(i => norm(i.value));
+      if(vals.some(v => !v)){ $('#err').textContent = 'Заполни все поля. Каждое слово нужно.'; return; }
+      S.entry.words.push(...vals);
+      S.entry.i++; S.entry.stage = 0;
+      if(S.entry.i >= S.entry.queue.length){ finishEntry(); }
+      render(); break;
+    }
+    case 'introgo': S.phase = 'ready'; render(); break;
+    case 'startturn': startTurn(); break;
+    case 'ok': correct(); break;
+    case 'lastyes': lastAnswer(true); break;
+    case 'lastno': lastAnswer(false); break;
+    case 'toggle': toggleWord(+b.dataset.i); break;
+    case 'aftersummary': afterSummary(); break;
+    case 'nextround': nextRound(); break;
+    case 'again': resetGameKeepSetup(); break;
+  }
+});
+
+load();
+render();
+</script>
+</body>
+</html>
